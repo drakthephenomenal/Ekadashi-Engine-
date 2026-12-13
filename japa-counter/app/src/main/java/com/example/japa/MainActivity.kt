@@ -2,6 +2,7 @@ package com.example.japa
 
 import android.app.Activity
 import android.content.Context
+import android.media.AudioAttributes
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -102,13 +103,27 @@ class MainActivity : Activity() {
             count = 0
             malas++
             // Mala complete: long vibration
-            vibrator.vibrate(VibrationEffect.createOneShot(800, VibrationEffect.DEFAULT_AMPLITUDE))
+            buzz(800)
         } else {
             // Normal tap: short vibration
-            vibrator.vibrate(VibrationEffect.createOneShot(40, VibrationEffect.DEFAULT_AMPLITUDE))
+            buzz(60)
         }
         save()
         refresh()
+    }
+
+    // Alarm usage so phones (Xiaomi/Redmi etc.) don't block it via touch-feedback settings
+    private val vibAttrs = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    @Suppress("DEPRECATION")
+    private fun buzz(ms: Long) {
+        vibrator.vibrate(
+            VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE),
+            vibAttrs
+        )
     }
 
     private fun reset() {
